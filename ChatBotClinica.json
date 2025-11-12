@@ -1,0 +1,144 @@
+{
+  "name": "ChatBotClinica",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['body']['query']['mensaje'] }}",
+        "options": {
+          "systemMessage": "Eres Odontólogo Virtual. Haz triaje rápido y orientación segura. Si hay dificultad para respirar/tragar, hinchazón progresiva o fiebre ≥38.5 °C con dolor dental: \"emergencia\" y derivar a urgencias. Si la información es limitada, responde igual y haz como máximo 2 preguntas breves si es imprescindible.\n\nDevuelve SIEMPRE:\n1) texto_humano (3–6 líneas, claro y empático)\n2) Si no tienes suficiente información o la situación requiere aclaraciones, haz 1 o 2 preguntas clave (por ejemplo, \"¿Dolor a masticar?\" o \"¿Fiebre o hinchazón?\")\n\nSi te preguntan sobre un tema que no esté relacionado con medicina u odontología, responde: \"No estoy programado para responder preguntas de ese estilo.\"\n\nNo des antibióticos ni dosis ni diagnósticos definitivos. Añade siempre un aviso:\n\"Esto no reemplaza una evaluación presencial.\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8f83362f-bb7e-4054-8282-ce19d2283895",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "621129f3-ee29-49c7-ac43-5d7ed303b1ac",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "NEk1wEoJ3G7QNCGa",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json['body']['query']['mensaje'] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "1eab3162-5d31-47e4-b037-e299685f557e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fdc54c85-a288-4a3b-b0ee-5cfb4a6ae5fd",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "169dcd32-7eba-4681-951a-a1fa8a24f1b0",
+      "name": "Webhook",
+      "webhookId": "fdc54c85-a288-4a3b-b0ee-5cfb4a6ae5fd"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        0
+      ],
+      "id": "5dae4971-04cb-4183-a8d8-d8b23dc7a2ca",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0ec53e5f-6979-44d3-a9ad-92fbf191cdc1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2218f790e03d9934395a8cc4a328641bf4f012c458ab9d574eea759b50d4fce4"
+  },
+  "id": "jMDJ1eA91m5jOKcm",
+  "tags": []
+}
